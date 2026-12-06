@@ -1,121 +1,389 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Model Shelf (msh) — one local library for every AI model on your Mac</title>
-  <meta name="description" content="Model Shelf (msh) is a Rust command-line tool by Simarpreet Singh that finds duplicate AI model files across Ollama, LM Studio and Hugging Face by SHA-256 and links them instead of copying, with undo. In progress." />
-  <link rel="canonical" href="https://simarpreetsingh-019.github.io/modelshelf/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Model Shelf (msh) — one shelf for every AI model on your Mac" />
-  <meta property="og:description" content="A Rust CLI that de-duplicates AI models across Ollama, LM Studio and Hugging Face by SHA-256, links instead of copying, and can undo. By Simarpreet Singh." />
-  <meta property="og:url" content="https://simarpreetsingh-019.github.io/modelshelf/" />
-  <meta property="og:image" content="https://simarpreetsingh-019.github.io/assets/img/og.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:creator" content="@simarpreet_019" />
-  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Syne:wght@800&display=swap" rel="stylesheet" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Model Shelf (msh)","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","programmingLanguage":"Rust","description":"A command-line tool that gives every AI model on a Mac one local library: finds duplicates across Ollama, LM Studio and Hugging Face by SHA-256 and links them instead of copying, with undo.","url":"https://simarpreetsingh-019.github.io/modelshelf/","author":{"@type":"Person","name":"Simarpreet Singh","url":"https://simarpreetsingh-019.github.io/"}}</script>
-  <style>
-    :root { --paper:#f3f1ec; --card:#fff; --ink:#0a0a0a; --soft:#3b3b3b; --muted:#6b6b6b; --grid:rgba(10,10,10,.06); --hot:#ff5a1f; --hot2:#e8342b; --blue:#2a2ae6; --shadow:#0a0a0a; color-scheme: light; }
-    :root[data-accent="blue"] { --hot:#19a7ff; --hot2:#1d3bff; --blue:#ff9f1c; }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper:#0e0e10; --card:#17171b; --ink:#f3f1ec; --soft:#cfcfcf; --muted:#9a9a9a; --grid:rgba(243,241,236,.05); --shadow:#4a4a56; color-scheme: dark; } }
-    :root[data-theme="dark"] { --paper:#0e0e10; --card:#17171b; --ink:#f3f1ec; --soft:#cfcfcf; --muted:#9a9a9a; --grid:rgba(243,241,236,.05); --shadow:#4a4a56; color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font: 17px/1.6 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ink); background-color: var(--paper);
-      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 40px 40px; }
-    .wrap { width: min(980px, 100% - 32px); margin-inline: auto; }
-    a { color: inherit; }
-    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 22px 0; }
-    .back { text-decoration: none; font-size: 13px; padding: 7px 12px; border: 2px solid var(--ink); background: var(--card); box-shadow: 3px 3px 0 var(--shadow); }
-    .back:hover { background: var(--hot); color: #fff; }
-    .tag { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; background: var(--ink); color: var(--paper); padding: 7px 12px; box-shadow: 4px 4px 0 var(--hot); }
-    .tag i { width: 9px; height: 9px; border-radius: 50%; background: #f5b301; }
-    h1 { margin: 26px 0 8px; font: 800 clamp(44px, 9vw, 92px)/.95 Syne, sans-serif; text-transform: uppercase; letter-spacing: -.02em; }
-    h1 em { font: italic 400 1.1em "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
-    .lead { font: italic 400 clamp(22px, 3vw, 30px)/1.25 "Instrument Serif", serif; max-width: 34ch; margin: 0 0 28px; }
-    .term { background: #111114; color: #e8e8ea; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 8px 8px 0 var(--shadow); overflow: hidden; margin: 0 0 54px; }
-    .term__bar { display: flex; gap: 7px; padding: 10px 14px; border-bottom: 2px solid #2a2a30; }
-    .term__bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; } .term__bar i:nth-child(2) { background: #febc2e; } .term__bar i:nth-child(3) { background: #28c840; }
-    .term pre { margin: 0; padding: 18px 20px; font: 500 14px/1.7 "JetBrains Mono", monospace; white-space: pre-wrap; }
-    .term .c { color: #8a8a93; } .term .g { color: #4ade80; } .term .o { color: #ffb38a; }
-    h2 { font: 800 clamp(26px, 4vw, 38px)/1.05 Syne, sans-serif; text-transform: uppercase; margin: 0 0 18px; }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0 0 54px; }
-    .card { background: var(--card); border: 3px solid var(--ink); border-radius: 4px; padding: 20px; box-shadow: 6px 6px 0 var(--shadow); }
-    .card b { display: block; font: 800 17px/1.15 Syne, sans-serif; text-transform: uppercase; margin-bottom: 8px; }
-    .card p { margin: 0; font-size: 15px; color: var(--soft); }
-    .steps { list-style: none; margin: 0 0 54px; padding: 0; counter-reset: s; display: grid; gap: 12px; }
-    .steps li { counter-increment: s; display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: start; padding: 14px 16px; background: var(--card); border: 2px solid var(--ink); }
-    .steps li::before { content: counter(s, decimal-leading-zero); font: 700 18px "JetBrains Mono", monospace; color: var(--hot2); }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 54px; padding: 0; list-style: none; }
-    .chips li { font-size: 13px; padding: 4px 11px; border: 2px dashed var(--ink); border-radius: 999px; }
-    .status { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; padding: 22px 24px; background: #ffe14a; color: #0a0a0a; border: 3px solid #0a0a0a; box-shadow: 8px 8px 0 #0a0a0a; margin: 0 0 60px; }
-    .status b { font: 800 22px Syne, sans-serif; text-transform: uppercase; }
-    .status a { font-weight: 700; }
-    footer { border-top: 3px solid var(--ink); padding: 22px 0 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
-    footer a { text-decoration: none; } footer a:hover { color: var(--hot2); }
-    :focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
-    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .status { grid-template-columns: 1fr; } }
-  </style>
-  <script>
-    (function () { var r = document.documentElement;
-      try { var t = localStorage.getItem("theme"); if (t) r.dataset.theme = t; } catch (e) {}
-      var pick = null; try { pick = localStorage.getItem("accent"); } catch (e) {}
-      var day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5), mode = pick || "daily";
-      r.dataset.accent = mode === "daily" ? (day % 2 ? "blue" : "orange") : mode; })();
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>msh: one shelf for every AI model on your Mac</title>
+<meta name="description" content="msh (modelshelf) finds the AI models Ollama, LM Studio, Jan and Hugging Face each downloaded, keeps one shared copy, and gives every coding tool and agent framework one local address. Free, open source, Apple Silicon.">
+<meta name="theme-color" content="#07080a">
+<link rel="icon" href="icon.png">
+<meta property="og:title" content="msh: one shelf for every AI model on your Mac">
+<meta property="og:description" content="One copy of each model, one address for every tool, one model in memory for every agent.">
+<link rel="canonical" href="https://simarpreetsingh-019.github.io/modelshelf/">
+<meta property="og:url" content="https://simarpreetsingh-019.github.io/modelshelf/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://simarpreetsingh-019.github.io/modelshelf/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "msh (modelshelf)", "operatingSystem": "macOS (Apple Silicon)", "applicationCategory": "DeveloperApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "url": "https://simarpreetsingh-019.github.io/modelshelf/", "softwareVersion": "0.2", "author": {"@type": "Person", "name": "Simarpreet Singh", "url": "https://simarpreetsingh-019.github.io"}}</script>
+<link rel="stylesheet" href="site.css">
+<style>
+.slotpulse{animation:slot 2.4s ease-in-out infinite}
+@keyframes slot{0%,100%{fill:var(--bg2)}35%,60%{fill:color-mix(in srgb,var(--a) 45%,var(--card))}}
+@media (prefers-reduced-motion:reduce){.slotpulse{animation:none}}
+</style>
 </head>
-<body>
-  <main class="wrap">
-    <div class="top"><a class="back mono" href="/#projects">← All projects</a><span class="mono" style="font-size:13px;color:var(--muted)">Simarpreet Singh</span></div>
+<body id="top">
 
-    <span class="tag mono"><i></i>Rust CLI · in progress</span>
-    <h1>Model <em>Shelf</em></h1>
-    <p class="lead">One local library for every AI model on your Mac. No duplicate gigabytes, no lost models.</p>
+<nav><div class="wrap">
+  <a class="brand" href="./" aria-label="msh home"><span class="logo"><img class="on-light" src="logo-wide-sm.png" alt="msh" width="78" height="26"><img class="on-dark" src="logo-wide-white-sm.png" alt="msh" width="78" height="26"></span></a>
+  <div class="links"><a href="#compare">Compared</a><a href="#story">How it works</a><a href="#router">Router</a><a href="#safe">Safety</a><a href="docs.html">Docs</a><a href="updates.html">Updates</a></div>
+  <button class="tbtn" id="theme" aria-label="Switch to light theme">◐</button>
+  <a class="btn primary" style="padding:7px 14px;font-size:13px" href="#install">Install</a>
+<button class="mbtn" id="mbtn" aria-label="Menu" aria-expanded="false" aria-controls="mmenu">☰</button>
+</div>
+<div class="mmenu" id="mmenu" hidden><a href="#compare">Compared</a><a href="#story">How it works</a><a href="#router">Router</a><a href="#safe">Safety</a><a href="docs.html">Docs</a><a href="updates.html">Updates</a><a href="#install">Install</a></div></nav>
 
-    <div class="term" aria-label="What msh does">
-      <div class="term__bar"><i></i><i></i><i></i></div>
-<pre><span class="c"># Ollama, LM Studio and Hugging Face each keep their own copy</span>
-~/.ollama/models          <span class="o">same weights</span>
-~/.lmstudio/models        <span class="o">same weights</span>
-~/.cache/huggingface      <span class="o">same weights</span>
+<header class="hero center"><div class="wrap">
+  <div class="eyebrow"><i class="live" aria-hidden="true"></i>modelshelf v0.2 · for Mac with Apple Silicon · free and open source</div>
+  <h1 style="margin-top:14px">Every AI tool.<br><span class="grad">One local model.</span></h1>
+  <p class="lede" style="margin-top:20px">Your coding agents share one model already loaded on your Mac, through one address. And every model Ollama, LM Studio and Jan each downloaded is kept once.</p>
+  <p class="proof"><b>28.3 GB</b> freed and <b>3 agents</b> on one loaded model. <a class="measured" href="updates.html">Measured on a MacBook with Apple M5, 16 GB, Nov 2026 →</a></p>
+  <div class="btns" style="margin-top:22px"><a class="btn primary" href="#install">Try it safely: <code>msh setup --dry-run</code></a><a class="btn" href="docs.html">Read the docs</a></div>
+  <p class="note">The dry run shows the whole plan and changes nothing. Apple Silicon Macs only.</p>
 
-<span class="c"># msh finds the duplicates by SHA-256 and keeps one shelf</span>
-<span class="g">✓ one copy on the shelf, the others become links</span>
-<span class="g">✓ every app still finds its model</span>
-<span class="g">✓ every change can be undone</span></pre>
+  <div class="flow hero-flow wide-flow">
+    <svg viewBox="0 0 900 300" role="img" aria-label="Tools connect to the msh router at 127.0.0.1:11810, which forwards to local engines">
+      <g>
+        <rect class="box" x="20" y="30" width="190" height="44" rx="10"/><text x="38" y="57">Claude Code</text>
+        <rect class="box" x="20" y="96" width="190" height="44" rx="10"/><text x="38" y="123">Codex · Zed · Continue</text>
+        <rect class="box" x="20" y="162" width="190" height="44" rx="10"/><text x="38" y="189">CrewAI · LangChain</text>
+        <rect class="box" x="20" y="228" width="190" height="44" rx="10"/><text x="38" y="255">n8n · Dify · Flowise</text>
+      </g>
+      <path class="wire" d="M210 52 C300 52 300 150 345 150"/><path class="wire" d="M210 118 C300 118 300 150 345 150"/><path class="wire" d="M210 184 C300 184 300 150 345 150"/><path class="wire" d="M210 250 C300 250 300 150 345 150"/>
+      <path class="pulse" d="M210 52 C300 52 300 150 345 150"/><path class="pulse" style="animation-delay:.6s" d="M210 184 C300 184 300 150 345 150"/><path class="pulse" style="animation-delay:1.2s" d="M210 250 C300 250 300 150 345 150"/><path class="pulse" style="animation-delay:1.8s" d="M210 118 C300 118 300 150 345 150"/>
+      <rect class="hub" x="345" y="96" width="210" height="108" rx="16"/>
+      <text x="450" y="132" text-anchor="middle" style="font-weight:700;font-size:17px">msh router</text>
+      <text x="450" y="156" text-anchor="middle" class="sm" style="font-family:ui-monospace,Menlo,monospace">127.0.0.1:11810</text>
+      <text x="450" y="180" text-anchor="middle" class="sm">OpenAI · Anthropic · Ollama</text>
+      <path class="wire" d="M555 150 C610 150 610 52 690 52"/><path class="wire" d="M555 150 C610 150 610 118 690 118"/><path class="wire" d="M555 150 C610 150 610 184 690 184"/><path class="wire" d="M555 150 C610 150 610 250 690 250"/>
+      <path class="pulse" style="animation-delay:.3s" d="M555 150 C610 150 610 52 690 52"/><path class="pulse" style="animation-delay:1.5s" d="M555 150 C610 150 610 184 690 184"/><path class="pulse" style="animation-delay:.9s" d="M555 150 C610 150 610 118 690 118"/>
+      <g>
+        <rect class="box" x="690" y="30" width="190" height="44" rx="10"/><text x="708" y="57">llama-server (msh)</text>
+        <rect class="box" x="690" y="96" width="190" height="44" rx="10"/><text x="708" y="123">Ollama · LM Studio</text>
+        <rect class="box" x="690" y="162" width="190" height="44" rx="10"/><text x="708" y="189">MLX · oMLX · Rapid-MLX</text>
+        <rect class="box" x="690" y="228" width="190" height="44" rx="10"/><text x="708" y="255">Jan · llama-swap</text>
+      </g>
+    </svg>
+  </div>
+  <div class="flow hero-flow phone-flow" role="img" aria-label="Each tool's request goes to the msh router, which sends it to the engine that has the model loaded"><p class="sr" aria-live="polite" id="psr"></p>
+    <svg viewBox="0 0 360 470" id="pflow">
+      <path class="wire" d="M10 31 H4 V196 Q4 209 17 209 H70"/><path class="wire" d="M350 31 H356 V196 Q356 209 343 209 H290"/><path class="wire" d="M92 104 C92 150 150 150 150 185"/><path class="wire" d="M268 104 C268 150 210 150 210 185"/><path class="wire" d="M150 281 C150 320 92 320 92 366"/><path class="wire" d="M210 281 C210 320 268 320 268 366"/><path class="wire" d="M70 257 H17 Q4 257 4 270 V439 H10"/><path class="wire" d="M290 257 H343 Q356 257 356 270 V439 H350"/><path class="go" id="pt0" pathLength="1" d="M10 31 H4 V196 Q4 209 17 209 H70"/><path class="go" id="pt1" pathLength="1" d="M350 31 H356 V196 Q356 209 343 209 H290"/><path class="go" id="pt2" pathLength="1" d="M92 104 C92 150 150 150 150 185"/><path class="go" id="pt3" pathLength="1" d="M268 104 C268 150 210 150 210 185"/><path class="go" id="pe0" pathLength="1" d="M150 281 C150 320 92 320 92 366"/><path class="go" id="pe1" pathLength="1" d="M210 281 C210 320 268 320 268 366"/><path class="go" id="pe2" pathLength="1" d="M70 257 H17 Q4 257 4 270 V439 H10"/><path class="go" id="pe3" pathLength="1" d="M290 257 H343 Q356 257 356 270 V439 H350"/>
+      <g class="node" id="nt0"><rect class="box" x="10" y="10" width="165" height="42" rx="10"/><text x="92.5" y="36" text-anchor="middle">Claude Code</text></g><g class="node" id="nt1"><rect class="box" x="185" y="10" width="165" height="42" rx="10"/><text x="267.5" y="36" text-anchor="middle">Codex · Zed</text></g><g class="node" id="nt2"><rect class="box" x="10" y="62" width="165" height="42" rx="10"/><text x="92.5" y="88" text-anchor="middle">CrewAI · LangChain</text></g><g class="node" id="nt3"><rect class="box" x="185" y="62" width="165" height="42" rx="10"/><text x="267.5" y="88" text-anchor="middle">n8n · Dify</text></g>
+      <g id="phub"><rect class="hub" x="70" y="185" width="220" height="96" rx="16"/>
+      <text x="180" y="214" text-anchor="middle" style="font-weight:700;font-size:17px">msh router</text>
+      <text x="180" y="236" text-anchor="middle" class="sm" style="font-family:ui-monospace,Menlo,monospace">127.0.0.1:11810</text>
+      <text x="180" y="262" text-anchor="middle" class="sm route" id="pmsg">waiting for a request…</text></g>
+      <g class="node" id="ne0"><rect class="box" x="10" y="366" width="165" height="42" rx="10"/><text x="92.5" y="392" text-anchor="middle">llama-server</text></g><g class="node" id="ne1"><rect class="box" x="185" y="366" width="165" height="42" rx="10"/><text x="267.5" y="392" text-anchor="middle">Ollama · LM Studio</text></g><g class="node" id="ne2"><rect class="box" x="10" y="418" width="165" height="42" rx="10"/><text x="92.5" y="444" text-anchor="middle">MLX · oMLX</text></g><g class="node" id="ne3"><rect class="box" x="185" y="418" width="165" height="42" rx="10"/><text x="267.5" y="444" text-anchor="middle">Jan · llama-swap</text></g>
+    </svg>
+  </div>
+  <p class="note" style="margin-top:12px">Every tool sends requests to one address, and msh passes each one to the engine that already has the model loaded.</p>
+</div></header>
+
+<section id="tour" style="padding-top:0"><div class="wrap center">
+  <div class="eyebrow">See it run</div>
+  <h2 style="font-size:clamp(24px,3.4vw,36px)">The 3-minute tour, in 20 seconds.</h2>
+  <p class="lede">Based on a real <code>msh demo</code> run, shortened. It only reads; run it yourself to see your Mac.</p>
+  <div class="term tour" id="tourterm" style="text-align:left;max-width:760px;margin:24px auto 0"><div class="bar"><i></i><i></i><i></i><span class="ttl">zsh · msh demo</span></div><pre><span class="ln"><span class="p">$ msh demo</span></span><span class="ln"><span class="h">── 1/6 · Check-up</span></span><span class="ln"><span class="d">  What: looks at this Mac and the AI apps on it</span></span><span class="ln">This Mac: Apple M5 · 16 GB · models can use about 11.5 GB</span><span class="ln">Apps: LM Studio · Jan · Ollama</span><span class="ln"><span class="g">· Model library   17 models, sharing saves 28.3 GB</span></span><span class="ln"><span class="h">── 2/6 · Find every model</span></span><span class="ln"><span class="d">  Why: the same model is often downloaded 2–3 times</span></span><span class="ln"><span class="y">qwen3.5-9b   5.6 GB × 4 copies  Ollama · LM Studio · Jan · HF</span></span><span class="ln"><span class="h">── 3/6 · Pick a model that fits</span></span><span class="ln"><span class="g">✔ qwen3.5-9b Q4_K_M   fits this Mac well</span></span><span class="ln"><span class="h">── 5/6 · Connect your tools</span></span><span class="ln"><span class="bl">claude · codex · zed · continue · crewai · n8n · dify …</span></span><span class="ln"><span class="h">── 6/6 · One address for everything</span></span><span class="ln"><span class="g">router · 127.0.0.1:11810 · slots sized to free memory</span></span><span class="ln">That&#x27;s msh.</span></pre></div>
+  <div class="btns" style="margin-top:16px"><button class="btn" id="tourplay">↻ Replay</button><button class="copy" data-copy="msh demo">Copy: msh demo</button></div>
+</div></section>
+
+<section id="compare"><div class="wrap">
+  <div class="center" style="margin-bottom:30px">
+    <div class="eyebrow">Compared</div>
+    <h2>msh works with your apps, not instead of them.</h2>
+    <p class="lede">Ollama and LM Studio run models. msh sits on top of them, so everything they already have is shared.</p>
+  </div>
+  <div class="tablewrap"><table class="cmp">
+    <thead><tr><th></th><th class="us">With msh</th><th>Ollama alone</th><th>LM Studio alone</th></tr></thead>
+    <tbody>
+      <tr><td>One copy of a model for every app</td><td class="yes">Shared, with undo</td><td class="no">Own copy</td><td class="no">Own copy</td></tr>
+      <tr><td>One address for every engine</td><td class="yes">Ollama, LM Studio, Jan, MLX, llama.cpp…</td><td class="no">Its own models</td><td class="no">Its own models</td></tr>
+      <tr><td>Agents share one loaded model</td><td class="yes">Slots sized to free memory</td><td class="mid">Set by hand</td><td class="mid">Set by hand</td></tr>
+      <tr><td>Claude Code on engines without the Anthropic API</td><td class="yes">Translated for Jan, MLX and more</td><td class="mid">Ollama has it</td><td class="mid">LM Studio has it</td></tr>
+      <tr><td>Connect a tool, with backup and undo</td><td class="yes"><code>msh connect</code> / <code>disconnect</code></td><td class="no">Edit config by hand</td><td class="no">Edit config by hand</td></tr>
+      <tr><td>Free, no account, no telemetry</td><td class="yes">MIT, nothing sent</td><td class="yes">Free, open source</td><td class="mid">Free app, closed source</td></tr>
+      <tr><td>Shows which models fit this Mac</td><td class="yes">Yes, plus measured speed</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section style="padding:clamp(32px,5vw,56px) 0"><div class="wrap center">
+  <div class="eyebrow">Works with</div>
+  <h2 style="font-size:clamp(26px,3.6vw,40px)">The tools you already use.</h2>
+  <div class="tools">
+    <a class="chip tool" href="docs.html#connect" style="--b:#D97757"><i></i>Claude Code</a><a class="chip tool" href="docs.html#connect" style="--b:#10A37F"><i></i>Codex</a><a class="chip tool" href="docs.html#connect" style="--b:#084CCF"><i></i>Zed</a><a class="chip tool" href="docs.html#connect" style="--b:#BE1B55"><i></i>Continue</a><a class="chip tool" href="docs.html#connect" style="--b:#7B61FF"><i></i>Cline</a><a class="chip tool" href="docs.html#connect" style="--b:#FF5A50"><i></i>CrewAI</a><a class="chip tool" href="docs.html#connect" style="--b:#1C3C3C"><i></i>LangChain</a><a class="chip tool" href="docs.html#connect" style="--b:#0078D4"><i></i>AutoGen</a><a class="chip tool" href="docs.html#connect" style="--b:#F2C94C"><i></i>OpenHands</a><a class="chip tool" href="docs.html#connect" style="--b:#EA4B71"><i></i>n8n</a><a class="chip tool" href="docs.html#connect" style="--b:#7528FC"><i></i>Langflow</a><a class="chip tool" href="docs.html#connect" style="--b:#4F46E5"><i></i>Flowise</a><a class="chip tool" href="docs.html#connect" style="--b:#1C64F2"><i></i>Dify</a><a class="chip tool" href="docs.html#connect" style="--b:#8A8F98"><i></i>any OpenAI or Ollama client</a>
+  </div>
+  <div class="tools" style="margin-top:10px">
+    <a class="chip eng" href="docs.html#scan" style="--b:#8A8F98"><i></i>Ollama</a><a class="chip eng" href="docs.html#scan" style="--b:#6E56CF"><i></i>LM Studio</a><a class="chip eng" href="docs.html#scan" style="--b:#2563EB"><i></i>Jan</a><a class="chip eng" href="docs.html#scan" style="--b:#FFB000"><i></i>Hugging Face</a><a class="chip eng" href="docs.html#scan" style="--b:#22C55E"><i></i>GPT4All</a><a class="chip eng" href="docs.html#scan" style="--b:#F97316"><i></i>Msty</a><a class="chip eng" href="docs.html#scan" style="--b:#14B8A6"><i></i>AnythingLLM</a><a class="chip eng" href="docs.html#scan" style="--b:#A3A3A3"><i></i>MLX</a><a class="chip eng" href="docs.html#scan" style="--b:#38BDF8"><i></i>oMLX</a><a class="chip eng" href="docs.html#scan" style="--b:#F59E0B"><i></i>llama.cpp</a>
+  </div>
+  <p class="note" style="margin-top:14px">Top row: tools msh connects. Dashed: apps and engines it finds models in. Click one for its docs. Cursor and ChatGPT send requests through their own servers, so they can't use local models.</p>
+</div></section>
+
+<section id="disk" style="background:var(--bg2)"><div class="wrap center">
+  <div class="eyebrow">Your disk</div>
+  <h2>Same models. <span class="grad">Stored once.</span></h2>
+  <div class="demo" id="demo">
+    <div class="demo-top">
+      <div class="seg" role="tablist"><button class="on" data-mode="before">Before msh</button><button data-mode="after">After msh setup</button></div>
+      <div class="meter">disk used by models <b id="gb">35.2 GB</b> <span class="ex">example</span></div><button class="pause" data-pause="demo" aria-pressed="false">Pause</button>
+    </div>
+    <div class="apps">
+      <div class="app"><h4>Ollama</h4><div class="file dup">qwen3.5 9b <i>5.6 GB</i></div><div class="file dup">llama3.2 3b <i>2.0 GB</i></div></div>
+      <div class="app"><h4>LM Studio</h4><div class="file dup">qwen3.5 9b <i>5.6 GB</i></div><div class="file">gemma3 12b <i>7.3 GB</i></div></div>
+      <div class="app"><h4>Jan</h4><div class="file dup">qwen3.5 9b <i>5.6 GB</i></div><div class="file dup">llama3.2 3b <i>2.0 GB</i></div></div>
+      <div class="app"><h4>Hugging Face</h4><div class="file">whisper medium <i>1.5 GB</i></div><div class="file dup">qwen3.5 9b <i>5.6 GB</i></div></div>
+    </div>
+    <div class="autobar"><i id="autobar"></i></div>
+    <p class="demo-foot" id="foot" aria-live="polite">Red files are the same model, byte for byte, downloaded again by each app.</p>
+  </div>
+  <div class="stats" style="margin-top:22px;text-align:left">
+    <div><b class="grad">28.3 GB</b><span>saved by sharing on the maker's own 16 GB MacBook</span></div>
+    <div><b>17</b><span>models across 7 apps and tools, each stored once</span></div>
+    <div><b>1</b><span>address, 127.0.0.1:11810, for every tool and agent</span></div>
+    <div><b>7.4 MB</b><span>one binary. No sudo, no telemetry, no daemon</span></div>
+  </div>
+</div></section>
+
+<section id="story"><div class="wrap">
+  <div class="center" style="margin-bottom:30px">
+    <div class="eyebrow">How it works</div>
+    <h2>Five steps. Each shows its plan first.</h2>
+  </div>
+  <div class="walk" id="walk">
+    <div class="wtabs" role="tablist" style="grid-template-columns:repeat(5,1fr)">
+      <button role="tab" id="tab0" aria-controls="pane0" aria-selected="true" tabindex="0" data-i="0" class="on"><span class="mono">01</span>Find<i class="prog"></i></button>
+      <button role="tab" id="tab1" aria-controls="pane1" aria-selected="false" tabindex="-1" data-i="1"><span class="mono">02</span>Share<i class="prog"></i></button>
+      <button role="tab" id="tab2" aria-controls="pane2" aria-selected="false" tabindex="-1" data-i="2"><span class="mono">03</span>Pick<i class="prog"></i></button>
+      <button role="tab" id="tab3" aria-controls="pane3" aria-selected="false" tabindex="-1" data-i="3"><span class="mono">04</span>Connect<i class="prog"></i></button>
+      <button role="tab" id="tab4" aria-controls="pane4" aria-selected="false" tabindex="-1" data-i="4"><span class="mono">05</span>Watch<i class="prog"></i></button>
+    </div>
+    <div class="walk-ctl"><span class="ex">example output</span><button class="pause" data-pause="walk" aria-pressed="false">Pause</button></div>
+    <div class="panes">
+
+    <div class="pane on" role="tabpanel" id="pane0" aria-labelledby="tab0" data-i="0">
+      <div><h3>Find every model, in every app.</h3><p class="lede">One scan across Ollama, LM Studio, Jan, GPT4All, Msty, AnythingLLM, the Hugging Face cache and your own folders. Nothing moves.</p>
+      <div class="how"><b>How:</b> a SHA-256 fingerprint for each file, so a model counts once whatever each app calls it.</div></div>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="ttl">zsh · ~</span></div><pre><span class="ln"><span class="p">$</span> msh scan</span><span class="ln"><span class="d">8 models in 4 apps · 35.2 GB</span></span><span class="ln">&nbsp;</span><span class="ln">qwen3.5-9b-q4_k_m  <span class="y">5.6 GB × 4 copies</span></span><span class="ln">  Ollama · LM Studio · Jan · Hugging Face</span><span class="ln">llama3.2-3b        <span class="y">2.0 GB × 2 copies</span></span><span class="ln">&nbsp;</span><span class="ln"><span class="g">Reclaimable: 18.8 GB</span></span></pre></div>
     </div>
 
-    <h2>The problem</h2>
-    <div class="grid">
-      <div class="card"><b>Copies everywhere</b><p>Every local AI app downloads and stores its own copy of the same model, so one model can quietly take up its size two or three times over.</p></div>
-      <div class="card"><b>No single list</b><p>Models live in different folders with different names, so it's hard to see what you have, how big it is, and what is safe to remove.</p></div>
-      <div class="card"><b>Risky clean-ups</b><p>Deleting by hand can break an app that still points at the file. msh links instead of deleting, and keeps a way back.</p></div>
+    <div class="pane" role="tabpanel" id="pane1" aria-labelledby="tab1" data-i="1">
+      <div><h3>Keep one copy. Every app still works.</h3><p class="lede">Link, keep or delete each duplicate. Apps load from the same paths as before.</p>
+      <div class="how"><b>How:</b> each duplicate becomes an APFS clone (or a hard link for MLX folders) of one shared copy. <code>msh undo</code> restores the last run.</div></div>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="ttl">zsh · ~</span></div><pre><span class="ln"><span class="p">$</span> msh setup</span><span class="ln"><span class="d">1. This Mac   M5 · 16 GB · ~11.5 GB for models</span></span><span class="ln"><span class="d">2. Found      8 models in 4 apps</span></span><span class="ln">3. Share      <span class="g">✔ qwen3.5-9b  4 copies → 1</span></span><span class="ln">              <span class="g">✔ llama3.2-3b 2 copies → 1</span></span><span class="ln">              <span class="g">18.8 GB freed</span>  <span class="d">undo: msh undo</span></span><span class="ln">4. Connect    <span class="bl">msh connect &lt;tool&gt;</span></span></pre></div>
     </div>
 
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li><span><b>Scan</b> the model folders of Ollama, LM Studio and Hugging Face.</span></li>
-      <li><span><b>Fingerprint</b> each model file with SHA-256, so identical weights match even when their names differ.</span></li>
-      <li><span><b>Shelve</b> one copy and replace the others with links, so each app keeps working and the disk space comes back.</span></li>
-      <li><span><b>Undo</b> any change if you need to.</span></li>
-    </ol>
-
-    <h2>Built with</h2>
-    <ul class="chips mono"><li>Rust</li><li>Command line</li><li>SHA-256</li><li>Ollama</li><li>LM Studio</li><li>Hugging Face</li><li>Releases by shipcrate</li></ul>
-
-    <div class="status">
-      <b>In progress</b>
-      <span>Model Shelf is still being built, and the code isn't public yet. Want to try it early or talk about local AI tooling? <a href="/#contact">Get in touch</a> or follow <a href="https://x.com/simarpreet_019">@simarpreet_019</a>.</span>
+    <div class="pane" role="tabpanel" id="pane2" aria-labelledby="tab2" data-i="2">
+      <div><h3>Only models that fit this Mac.</h3><p class="lede">Ranked by your memory, not popularity. A model already on the Mac gets linked instead of downloaded again.</p>
+      <div class="how"><b>How:</b> model size plus the memory each conversation needs, checked against what the GPU can really use. <code>msh bench</code> measures speed.</div></div>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="ttl">zsh · ~</span></div><pre><span class="ln"><span class="p">$</span> msh get --list</span><span class="ln"><span class="d">16 GB Mac · ~11.5 GB for models</span></span><span class="ln">&nbsp;</span><span class="ln"><span class="g">● qwen3.5-9b        5.6 GB  fits · 38 tok/s</span></span><span class="ln"><span class="g">● qwen2.5-coder-7b  4.7 GB  fits</span></span><span class="ln"><span class="y">● gemma3-12b        7.3 GB  tight</span></span><span class="ln"><span class="d">● qwen3.5-27b      16.4 GB  too big</span></span></pre></div>
     </div>
 
-    <footer class="mono">
-      <span>Model Shelf · by <a href="/">Simarpreet Singh</a></span>
-      <span>Also: <a href="/Thermo/">Thermo</a> · <a href="/shipcrate/">shipcrate</a> · <a href="/makereel/">makereel</a> · <a href="https://questpass.live">QuestPass</a></span>
-    </footer>
-  </main>
+    <div class="pane" role="tabpanel" id="pane3" aria-labelledby="tab3" data-i="3">
+      <div><h3>One command per tool.</h3><p class="lede">Shows the exact change, asks, keeps a backup and sends a test request. <code>msh disconnect</code> puts it back.</p>
+      <div class="how"><b>How:</b> every tool gets <code>127.0.0.1:11810</code>. If another program has that port, msh picks a free one and updates your tools.</div></div>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="ttl">zsh · ~/agents/notes</span></div><pre><span class="ln"><span class="p">$</span> msh connect crewai</span><span class="ln">  File: .env</span><span class="ln">  <span class="g">+ OPENAI_BASE_URL=http://127.0.0.1:11810/v1</span></span><span class="ln">  <span class="g">+ OPENAI_MODEL_NAME=qwen3.5-9b</span></span><span class="ln">Write this? <span class="bl">yes</span></span><span class="ln"><span class="g">✔ test request answered in 0.9 s</span></span><span class="ln"><span class="d">undo: msh disconnect crewai</span></span></pre></div>
+    </div>
+
+    <div class="pane" role="tabpanel" id="pane4" aria-labelledby="tab4" data-i="4">
+      <div><h3>Watch it work in <code>msh ui</code>.</h3><p class="lede">Every command as a button in your browser, with live views of models in memory, GPU use, connected tools and each request as it happens.</p>
+      <div class="how"><b>How:</b> a local page on 127.0.0.1 with a one-time token. Pages from other sites can't use it.</div></div>
+      <div class="uimock" aria-label="msh ui preview">
+        <div class="ub"><i></i><i></i><i></i><span>127.0.0.1 · msh ui</span></div>
+        <div class="ubody">
+          <div class="unav"><b class="on">Overview</b><b>Models</b><b>Duplicates</b><b>Router</b><b>Connect</b><b>Clean up</b></div>
+          <div class="umain">
+            <div class="ucard"><h5>Models in memory now</h5><div class="row"><span>qwen3.5-9b · 3 slots</span><span class="ok">● 2 busy</span></div><div class="membar" style="margin-top:6px"><i style="width:49%;background:var(--a)"></i></div><div class="row" style="color:var(--dim)"><span>GPU 5.6 of 11.5 GB</span><span>48°C</span></div></div>
+            <div class="ucard"><h5>Tools connected by msh</h5><div class="row"><span>crewai</span><span class="ok">✔</span></div><div class="row"><span>claude</span><span class="ok">✔</span></div></div>
+            <div class="ucard"><h5>Behind the scenes</h5><div class="log"><span class="ln">→ crewai  POST /v1/chat/completions</span><br><span class="ln">  slot 1 · qwen3.5-9b · 212 tokens</span><br><span class="ln">→ claude  POST /v1/messages (translated)</span><br><span class="ln">  slot 2 · 38 tok/s · done 4.1 s</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</div></section>
+
+<section id="router" style="background:var(--bg2)"><div class="wrap">
+  <div class="center">
+    <div class="eyebrow">The router</div>
+    <h2>Three agents.<br><span class="grad">One model in memory.</span></h2>
+    <p class="lede">Each app loads its own copy of a model in GPU memory. On a 16 GB Mac, the third copy doesn't fit. Through the router, every agent shares one loaded copy, each in its own parallel slot.</p>
+  </div>
+  <div class="mem" id="mem">
+    <div class="mem-top">
+      <button class="pause" data-pause="mem" aria-pressed="false" style="order:3">Pause</button><div class="seg"><button class="on" data-m="solo">Each app loads its own</button><button data-m="shared">Through msh router</button></div>
+      <div class="meter mono" style="color:var(--mut);font-size:13px" aria-live="polite">GPU memory <span class="ex">example</span> <b id="memgb" style="font-size:18px;color:var(--bad)">16.8 / 11.5 GB</b></div>
+    </div>
+    <div class="memscroll"><svg viewBox="0 0 900 310" role="img" aria-label="Three agents either load three copies of a model, overflowing GPU memory, or share one copy through msh with parallel slots">
+      <rect class="box" x="20" y="40" width="170" height="50" rx="10"/><text x="38" y="70">Planner agent</text>
+      <rect class="box" x="20" y="130" width="170" height="50" rx="10"/><text x="38" y="160">Coder agent</text>
+      <rect class="box" x="20" y="220" width="170" height="50" rx="10"/><text x="38" y="250">Claude Code</text>
+      <rect class="gpu" x="330" y="14" width="550" height="284" rx="16"/>
+      <text x="350" y="38" class="sm">GPU memory</text>
+      <g class="solo-only">
+        <line x1="340" x2="870" y1="208" y2="208" stroke="var(--bad)" stroke-dasharray="6 5"/>
+        <text x="866" y="201" text-anchor="end" class="sm" style="fill:var(--bad)">11.5 GB limit</text>
+        <path class="wire" d="M190 65 L420 65"/><path class="wire" d="M190 155 L420 155"/><path class="wire" d="M190 245 L420 245"/>
+        <path class="pulse" d="M190 65 L420 65"/><path class="pulse" style="animation-delay:.8s" d="M190 155 L420 155"/><path class="pulse" style="stroke:var(--bad);animation-delay:1.6s" d="M190 245 L420 245"/>
+      </g>
+      <rect class="copy" x="420" y="46" width="300" height="40" rx="9"/><text class="solo-only" x="438" y="71">qwen3.5-9b · copy 1 · 5.6 GB</text>
+      <rect class="copy" x="420" y="136" width="300" height="40" rx="9"/><text class="solo-only" x="438" y="161">qwen3.5-9b · copy 2 · 5.6 GB</text>
+      <rect class="copy" x="420" y="226" width="300" height="40" rx="9"/><text class="solo-only" x="438" y="251">qwen3.5-9b · copy 3 · 5.6 GB</text>
+      <text class="solo-only over" x="736" y="251">doesn't fit</text>
+      <g class="shared-only">
+        <path class="wire" d="M190 65 C300 65 360 220 455 220"/><path class="wire" d="M190 155 C300 155 520 200 600 220"/><path class="wire" d="M190 245 C320 245 650 250 745 245"/>
+        <path class="pulse" d="M190 65 C300 65 360 220 455 220"/><path class="pulse" style="animation-delay:.8s" d="M190 155 C300 155 520 200 600 220"/><path class="pulse" style="animation-delay:1.6s" d="M190 245 C320 245 650 250 745 245"/>
+        <rect class="slot slotpulse" x="410" y="200" width="110" height="60" rx="9"/><text x="465" y="235" text-anchor="middle" class="sm">slot 1</text>
+        <rect class="slot slotpulse" style="animation-delay:.8s" x="545" y="200" width="110" height="60" rx="9"/><text x="600" y="235" text-anchor="middle" class="sm">slot 2</text>
+        <rect class="slot slotpulse" style="animation-delay:1.6s" x="680" y="200" width="110" height="60" rx="9"/><text x="735" y="235" text-anchor="middle" class="sm">slot 3</text>
+      </g>
+      <rect class="one" x="410" y="66" width="380" height="96" rx="12"/>
+      <text class="shared-only" x="600" y="108" text-anchor="middle" style="font-weight:650">qwen3.5-9b · loaded once</text>
+      <text class="shared-only sm" x="600" y="132" text-anchor="middle">5.6 GB weights, shared by every slot</text>
+    </svg></div><p class="swipe">Swipe to see the whole diagram →</p>
+    <div class="autobar"><i id="memauto"></i></div>
+  </div>
+  <div class="grid3" style="margin-top:14px">
+    <div class="card"><div class="k">Parallel slots</div><h3>Sized to your memory.</h3><p>msh counts free GPU memory and opens as many slots as fit, so agents run side by side instead of waiting or swapping.</p></div>
+    <div class="card"><div class="k">On demand</div><h3>Loads when asked.</h3><p>A model that isn't loaded starts on the first request, within the Mac's memory budget. Idle ones are unloaded first.</p></div>
+    <div class="card"><div class="k">Translation</div><h3>Claude Code, locally.</h3><p>Anthropic Messages and OpenAI Responses are converted for engines that only speak Chat Completions, tool calls and streaming included.</p></div>
+  </div>
+</div></section>
+
+<section id="safe"><div class="wrap">
+  <div class="center" style="margin-bottom:36px">
+    <div class="eyebrow">Safety</div>
+    <h2>Your files. Your Mac. Your call.</h2>
+  </div>
+  <div class="grid3">
+    <div class="card"><div class="k">Asks first</div><h3>Plans before changes.</h3><p>Every change has a dry run and a prompt. Deleted files go to the Trash. <code>msh undo</code> and <code>msh disconnect</code> reverse msh's own changes.</p></div>
+    <div class="card"><div class="k">Stays local</div><h3>Nothing leaves this Mac.</h3><p>The router listens only on 127.0.0.1 and rejects requests from web pages and DNS-rebinding hosts. No telemetry. <code>msh report</code> sends nothing.</p></div>
+    <div class="card"><div class="k">No surprises</div><h3>Nothing starts by itself.</h3><p>No login items, no changes to your shell settings, no sudo. <code>msh keep</code> protects models a tool still needs from <code>msh clean</code>.</p></div>
+  </div>
+</div></section>
+
+
+
+<section id="faq" style="background:var(--bg2)"><div class="wrap">
+  <div class="center" style="margin-bottom:30px"><div class="eyebrow">Questions</div><h2>Before you install.</h2></div>
+  <div class="faq">
+    <details><summary>Will it break Ollama or LM Studio?</summary><p>No. Each app keeps loading its model from the same path. msh swaps duplicates for APFS clones of one copy, checks every file again before changing it, and <code>msh undo</code> restores the last run.</p></details>
+    <details><summary>What happens if I uninstall msh?</summary><p><code>msh uninstall</code> removes msh. Your apps and their models keep working, and <code>msh disconnect</code> restores any tool config msh changed.</p></details>
+    <details><summary>Does it send any data?</summary><p>No. There's no telemetry. The router listens only on 127.0.0.1, and <code>msh report</code> builds a problem report for you to paste, sending nothing.</p></details>
+    <details><summary>Does it work on Intel Macs, Linux or Windows?</summary><p>Not yet. msh is built for macOS on Apple Silicon (M1 or later), where apps share memory between CPU and GPU.</p></details>
+    <details><summary>How is it different from Ollama?</summary><p>Ollama is one engine with its own models. msh works across Ollama, LM Studio, Jan, MLX and llama.cpp. It shares their files, gives them one address, and connects your tools to them.</p></details>
+    <details><summary>Does Cursor or ChatGPT work with it?</summary><p>No. Both send requests through their own servers, so they can't reach a model on your Mac. Claude Code, Codex, Zed, Continue and Cline can.</p></details>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap center">
+  <div class="eyebrow">Get started</div>
+  <h2>Two minutes, then you're running.</h2>
+  <div class="install"><span><b>$</b> curl -fsSL https://raw.githubusercontent.com/simarpreetsingh-019/modelshelf/main/install.sh | sh</span><button class="copy" data-copy="curl -fsSL https://raw.githubusercontent.com/simarpreetsingh-019/modelshelf/main/install.sh | sh">Copy</button></div>
+  <div class="onphone"><p>msh runs on your Mac. Send yourself the link and install it there.</p><button class="btn primary" data-sendmac>Send this to my Mac</button></div>
+  <p class="note">Builds msh from source with Rust and puts one binary in <code>~/.local/bin</code>. No sudo. <code>msh uninstall</code> removes it; your apps keep their models.</p>
+  <div class="cmds" style="text-align:left">
+    <div class="cmd"><code>msh setup</code><p>The guided first run.</p></div>
+    <div class="cmd"><code>msh doctor</code><p>Check-up with fixes.</p></div>
+    <div class="cmd"><code>msh connect &lt;tool&gt;</code><p>Connect a tool, with backup.</p></div>
+    <div class="cmd"><code>msh router start</code><p>One address for every agent.</p></div>
+    <div class="cmd"><code>msh ui</code><p>Every command as a button.</p></div>
+    <div class="cmd"><code>msh tray</code><p>Router and models in the menu bar.</p></div>
+  </div>
+  <div class="newline"><a class="latest" href="updates.html"><b>New</b> The router now moves itself when its port is taken →</a></div>
+  <div class="btns"><a class="btn primary" href="docs.html">Read the docs: all 32 commands</a><a class="btn" href="updates.html">Behind the scenes</a><a class="btn" href="https://github.com/simarpreetsingh-019/modelshelf">GitHub</a></div>
+</div></section>
+
+<footer class="foot"><div class="wrap">
+  <div class="fcols">
+    <div class="fbrand"><span class="logo"><img class="on-light" src="logo-mark-sm.png" alt="" width="28" height="28"><img class="on-dark" src="logo-mark-white-sm.png" alt="" width="28" height="28"></span><p>One shelf for every local model on your Mac. Free, open source, MIT.</p><p class="dim"><i class="live" aria-hidden="true"></i>v0.2 · made by Simarpreet Singh</p></div>
+    <div><h6>Product</h6><a href="index.html#story">How it works</a><a href="index.html#router">Router</a><a href="index.html#safe">Safety</a><a href="index.html#compare">Compared</a></div>
+    <div><h6>Docs</h6><a href="docs.html#start">Quick start</a><a href="docs.html#connect">Connect a tool</a><a href="docs.html#agents">For AI agents</a><a href="updates.html">Updates</a></div>
+    <div><h6>Project</h6><a href="https://github.com/simarpreetsingh-019/modelshelf">GitHub</a><a href="https://github.com/simarpreetsingh-019/modelshelf/issues">Report a problem</a><a href="https://github.com/simarpreetsingh-019/modelshelf/releases">Releases</a></div>
+  </div>
+<div class="creator"><a class="me" href="https://simarpreetsingh-019.github.io"><img src="creator.jpg" alt="" width="44" height="44" loading="lazy"><span><b>Made by Simarpreet Singh</b><small>Independent developer · open to collaborations</small></span></a>
+    <div class="acts"><a class="pill" href="https://github.com/simarpreetsingh-019/modelshelf">★ Star on GitHub</a><button class="pill" data-share>Share</button><a class="pill" href="https://simarpreetsingh-019.github.io">Portfolio</a><a class="pill" href="https://x.com/simarpreet_019">X @simarpreet_019</a></div></div>
+  <div class="word" aria-hidden="true">modelshelf</div>
+  <p class="fnote">Example sizes are illustrative; <code>msh scan</code> shows your numbers.</p>
+</div></footer>
+<a class="totop" href="#top" aria-label="Back to top">↑</a>
+
+<script src="site.js"></script>
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,watch=window.mshVisible,raf=0;
+  // Each auto demo: on screen? paused by its button? held after a click?
+  function Auto(el){this.el=el;this.seen=false;this.paused=reduce;this.hold=0;this.t0=Date.now();var me=this;
+    watch(el,function(v){me.seen=v;if(v)me.t0=Date.now();me.rest();wake()});}
+  Auto.prototype.live=function(){return this.seen&&!this.paused&&Date.now()>this.hold};
+  Auto.prototype.rest=function(){this.el.classList.toggle('rest',!this.seen||this.paused)};
+  // Disk demo
+  var demo=document.getElementById('demo'),gb=document.getElementById('gb'),foot=document.getElementById('foot'),bar=document.getElementById('autobar'),timer,after=false,P=3500,D=new Auto(demo);
+  function count(from,to){clearInterval(timer);var i=0,n=24;timer=setInterval(function(){i++;var v=from+(to-from)*(1-Math.pow(1-i/n,3));gb.textContent=v.toFixed(1)+' GB';if(i>=n)clearInterval(timer)},28)}
+  function setMode(a){after=a;D.t0=Date.now();
+    demo.querySelectorAll('[data-mode]').forEach(function(x){var on=(x.dataset.mode==='after')===a;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    demo.classList.toggle('shared',a);count(a?35.2:16.4,a?16.4:35.2);gb.style.color=a?'var(--a)':'';
+    foot.textContent=a?'Same apps, same file paths. Each model is stored once and shared by every app. 18.8 GB freed.':'Red files are the same model, byte for byte, downloaded again by each app.';}
+  demo.querySelectorAll('[data-mode]').forEach(function(b){b.onclick=function(){setMode(b.dataset.mode==='after');D.hold=Date.now()+20000}});
+  // Memory demo
+  var mem=document.getElementById('mem'),mg=document.getElementById('memgb'),mbar=document.getElementById('memauto'),mshared=false,M=new Auto(mem);
+  function setMem(a){mshared=a;M.t0=Date.now();mem.classList.toggle('shared',a);
+    mem.querySelectorAll('[data-m]').forEach(function(x){var on=(x.dataset.m==='shared')===a;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    mg.textContent=a?'5.6 / 11.5 GB':'16.8 / 11.5 GB';mg.style.color=a?'var(--a)':'var(--bad)';}
+  mem.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){setMem(b.dataset.m==='shared');M.hold=Date.now()+20000}});
+  // Walkthrough
+  var walk=document.getElementById('walk'),tabs=[].slice.call(walk.querySelectorAll('[role=tab]')),panes=walk.querySelectorAll('.pane'),cur=0,wdone=0,WAIT=2500,st,W=new Auto(walk);
+  function play(i,focus){cur=i;clearInterval(st);
+    tabs.forEach(function(t,k){var on=k===i;t.classList.toggle('on',on);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;t.querySelector('.prog').style.width='0'});
+    if(focus)tabs[i].focus();
+    panes.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    var ln=panes[i].querySelectorAll('.ln'),n=0;ln.forEach(function(l){l.classList.remove('show','cur')});
+    if(reduce||W.paused){ln.forEach(function(l){l.classList.add('show')});wdone=Date.now();return}
+    wdone=0;st=setInterval(function(){if(n>0)ln[n-1].classList.remove('cur');if(n>=ln.length){clearInterval(st);ln[ln.length-1].classList.add('cur');wdone=Date.now();return}ln[n].classList.add('show','cur');n++},200)}
+  tabs.forEach(function(t,k){t.onclick=function(){play(k);W.hold=Date.now()+25000}});
+  walk.querySelector('[role=tablist]').addEventListener('keydown',function(e){
+    var k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key],n=tabs.length,at=tabs.indexOf(e.target.closest('[role=tab]'));
+    if(at<0)at=cur;if(e.key==='Home')k=-at;if(e.key==='End')k=n-1-at;
+    if(k===undefined)return;e.preventDefault();play((at+k+n)%n,true);W.hold=Date.now()+25000});
+  var wasSeen=false;watch(walk,function(v){if(v&&!wasSeen)play(cur);wasSeen=v});
+  // Pause buttons (WCAG 2.2.2: anything that moves on its own can be paused)
+  var autos={demo:D,mem:M,walk:W};
+  document.querySelectorAll('[data-pause]').forEach(function(b){var a=autos[b.dataset.pause];
+    if(reduce){b.setAttribute('aria-pressed','true');b.textContent='Play'}
+    b.onclick=function(){a.paused=!a.paused;b.setAttribute('aria-pressed',a.paused);b.textContent=a.paused?'Play':'Pause';a.rest();a.t0=Date.now();
+      if(a===W&&a.paused){clearInterval(st);panes[cur].querySelectorAll('.ln').forEach(function(l){l.classList.add('show')});wdone=Date.now()}
+      if(!a.paused)wdone=wdone||Date.now();wake()}});
+  // One loop for all three; it stops when none is on screen and playing.
+  function tick(){raf=0;var now=Date.now(),any=false;
+    if(D.live()){any=true;var f=Math.min(1,(now-D.t0)/P);bar.style.width=f*100+'%';if(f>=1)setMode(!after)}else bar.style.width='0';
+    if(M.live()){any=true;var h=Math.min(1,(now-M.t0)/P);mbar.style.width=h*100+'%';if(h>=1)setMem(!mshared)}else mbar.style.width='0';
+    if(W.live()&&wdone){any=true;var g=Math.min(1,(now-wdone)/WAIT);tabs[cur].querySelector('.prog').style.width=g*100+'%';if(g>=1)play((cur+1)%panes.length)}
+    else if(W.live())any=true;
+    if(any)raf=requestAnimationFrame(tick)}
+  function wake(){if(!raf)raf=requestAnimationFrame(tick)}
+  // Hero diagrams rest when scrolled away too.
+  document.querySelectorAll('.hero-flow').forEach(function(f){watch(f,function(v){f.classList.toggle('rest',!v)})});
+  wake();
+})();
+</script>
+<script>
+(function(){var f=document.getElementById('pflow');if(!f)return;
+var R=[[0,'qwen3-coder','llama-server',0],[1,'gpt-oss-20b','Ollama',1],[2,'gemma-3-12b','MLX',2],[3,'llama-3.2-3b','Jan',3],[0,'gpt-oss-20b','Ollama',1],[2,'qwen3-coder','llama-server',0]];
+var k=0,m=document.getElementById('pmsg'),hub=document.getElementById('phub');
+function $(i){return document.getElementById(i)}
+function clear(){[].forEach.call(f.querySelectorAll('.on'),function(e){e.classList.remove('on')})}
+function step(){if(f.closest('.rest'))return;var r=R[k++%R.length];clear();m.textContent='request from '+$('nt'+r[0]).textContent.split(' ')[0]+'…';
+$('nt'+r[0]).classList.add('on');$('pt'+r[0]).classList.add('on');
+setTimeout(function(){hub.classList.add('on');m.textContent=r[1]+' → '+r[2];var q=document.getElementById('psr');if(q)q.textContent=$('nt'+r[0]).textContent+' asks for '+r[1]+'; the router sends it to '+r[2]+'.'},700);
+setTimeout(function(){$('pe'+r[3]).classList.add('on')},1100);
+setTimeout(function(){$('ne'+r[3]).classList.add('on')},1600)}
+step();setInterval(step,3000)})();
+</script>
+<script>
+(function(){var t=document.getElementById('tourterm');if(!t)return;var L=t.querySelectorAll('.ln'),tm;
+function play(){clearInterval(tm);var n=0;[].forEach.call(L,function(l){l.style.visibility='hidden'});tm=setInterval(function(){if(n<L.length){L[n++].style.visibility='visible'}else clearInterval(tm)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:1100)}
+document.getElementById('tourplay').onclick=play;
+var done=0;new IntersectionObserver(function(e){if(e[0].isIntersecting&&!done){done=1;play()}},{threshold:.4}).observe(t)})();
+</script>
 </body>
 </html>

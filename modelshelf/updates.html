@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>msh updates</title><meta name="description" content="Behind the scenes of msh: what changed, what was tested, and what's next.">
+<link rel="icon" href="icon.png"><link rel="canonical" href="https://simarpreetsingh-019.github.io/modelshelf/updates.html">
+<meta property="og:url" content="https://simarpreetsingh-019.github.io/modelshelf/updates.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://simarpreetsingh-019.github.io/modelshelf/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css"></head><body id="top">
+<nav><div class="wrap">
+  <a class="brand" href="./" aria-label="msh home"><span class="logo"><img class="on-light" src="logo-wide-sm.png" alt="msh" width="78" height="26"><img class="on-dark" src="logo-wide-white-sm.png" alt="msh" width="78" height="26"></span></a>
+  <div class="links"><a href="./">Home</a><a href="docs.html">Docs</a><a href="updates.html" style="color:var(--fg)">Updates</a></div>
+  <button class="tbtn" id="theme" aria-label="Switch light or dark">◐</button>
+<button class="mbtn" id="mbtn" aria-label="Menu" aria-expanded="false" aria-controls="mmenu">☰</button>
+</div>
+<div class="mmenu" id="mmenu" hidden><a href="./">Home</a><a href="docs.html">Docs</a><a href="updates.html" style="color:var(--fg)">Updates</a><a href="https://github.com/simarpreetsingh-019/modelshelf">GitHub</a></div></nav>
+<section><div class="wrap center">
+  <div class="eyebrow">Behind the scenes</div>
+  <h1 style="font-size:clamp(38px,6vw,64px)">Built in the open.<br><span class="grad">Tested on a real Mac.</span></h1>
+  <p class="lede" style="margin-top:18px">How msh is made and checked, and what changed lately. Purple dots are finished and tested, and in the next release.</p>
+  <div class="stats" style="margin-top:34px;text-align:left">
+    <div><b class="grad">124</b><span>commits</span></div>
+    <div><b>43</b><span>automated tests, plus a check before every commit</span></div>
+    <div><b>31</b><span>commands</span></div>
+    <div><b>36</b><span>Rust source files, about 8,600 lines</span></div>
+  </div>
+</div></section>
+<section style="background:var(--bg2)"><div class="wrap center">
+  <div class="eyebrow">Highlights</div>
+  <h2>What's new</h2>
+  <ul class="tl">
+    <li class="local"><b>The router moves itself when its port is taken</b><span class="tag">next release</span><p>If another program holds 11810, <code>msh router start</code> picks a free port, points every connected tool there, and moves back once 11810 is free. It also names the program holding the port.</p></li>
+    <li class="local"><b>A pass through msh as a first-time user</b><span class="tag">next release</span><p><code>msh connect</code> lists the tools, output stays clean when piped, a clear message appears when a choice needs a terminal, and doctor tells "Ollama not running" apart from "not installed".</p></li>
+    <li class="local"><b>Security and edge-case hardening</b><span class="tag">next release</span><p>A deadline for slow request headers, clean 400s for malformed requests, file names with control characters skipped, and a checked update notice. Tested with a 300-connection flood and hostile file names.</p></li>
+    <li class="local"><b>More engines and apps</b><span class="tag">next release</span><p>The router finds Rapid-MLX, mlx-serve and llama-swap and loads models on demand. Scan covers AnythingLLM, and <code>msh scan --json</code> is documented for agent harnesses.</p></li>
+    <li><b>Keep and clean</b><span class="tag">v0.2</span><p>See when each model was last used. <code>msh keep</code> protects what a tool still needs, and <code>msh clean</code> moves the rest to the Trash.</p></li>
+    <li><b>Claude Code on local models</b><span class="tag">v0.2</span><p>Anthropic Messages translation, one system prompt for llama.cpp templates, and thinking off by default so answers actually arrive.</p></li>
+    <li><b>MLX everywhere</b><span class="tag">v0.2</span><p>MLX models from Hugging Face, LM Studio and oMLX in scan and dedupe, shared with hard links, plus <code>msh mlx share</code>.</p></li>
+  </ul>
+</div></section>
+<section><div class="wrap center">
+  <div class="eyebrow">How it's tested</div>
+  <h2>Every change, checked the same way.</h2>
+  <div class="grid3" style="text-align:left;margin-top:26px">
+    <div class="card"><div class="k">Before every commit</div><h3>The release check.</h3><p>Release build, unit tests, no secrets and no model files committed, and offline security tests.</p></div>
+    <div class="card"><div class="k">Live</div><h3>Real engines, real tools.</h3><p>Ollama, LM Studio, Jan, MLX, oMLX, Rapid-MLX, mlx-serve and llama-swap through the router, with OpenAI, Anthropic and Responses requests.</p></div>
+    <div class="card"><div class="k">Hostile</div><h3>Trying to break it.</h3><p>DNS rebinding, path traversal, oversized and malformed requests, connection floods, slow headers, and file names built to confuse a terminal.</p></div>
+  </div>
+</div></section>
+<section style="background:var(--bg2)"><div class="wrap center">
+  <div class="eyebrow">Latest commits</div>
+  <h2>The change log.</h2>
+  <ul class="tl"><li class="local"><b>router</b><p style="color:var(--fg);margin:0">busy-port message points to msh router start, which now moves by itself</p><span class="tag">ea6cc4c · 2026-11-25 · next release</span></li><li class="local"><b>router</b><p style="color:var(--fg);margin:0">name the program holding the port, not its full path</p><span class="tag">bf41f35 · 2026-11-25 · next release</span></li><li class="local"><b>router</b><p style="color:var(--fg);margin:0">when 11810 is taken by another program, start on a free port and point connected tools there (and back)</p><span class="tag">d815770 · 2026-11-25 · next release</span></li><li class="local"><b>router</b><p style="color:var(--fg);margin:0">say who holds a busy port and suggest a free one, instead of a bare &#x27;Address already in use&#x27;</p><span class="tag">baee09a · 2026-11-25 · next release</span></li><li class="local"><b>Newbie pass</b><p style="color:var(--fg);margin:0">clear message when a choice needs a terminal, msh connect lists tools, msh install points to setup, no ANSI/CR noise when piped, Ollama installed-vs-running, msh path skips vision add-ons; README quick start first</p><span class="tag">812010b · 2026-11-25 · next release</span></li><li class="local"><b></b><p style="color:var(--fg);margin:0">Hardening from a security and edge-case pass: header deadline, 400 for malformed requests, skip control-character filenames, plain-version check before the update notice, no overflow in clean --days, MLX app counts</p><span class="tag">fe6e680 · 2026-11-25 · next release</span></li><li class="local"><b>Router</b><p style="color:var(--fg);margin:0">find engines with one lsof call; Rapid-MLX on 8000-8009, mlx-serve on 11234, load-on-demand for llama-swap and mlx-serve (live-tested)</p><span class="tag">2d63057 · 2026-11-25 · next release</span></li><li class="local"><b></b><p style="color:var(--fg);margin:0">Scan AnythingLLM; router finds Rapid-MLX, mlx-serve and llama-swap; document msh scan --json</p><span class="tag">c85e2d5 · 2026-11-25 · next release</span></li><li class="local"><b></b><p style="color:var(--fg);margin:0">msh ui Clean up tab (last used, keep, remove); Claude Code works on local models: one system prompt for llama.cpp templates, connect claude sets a 64k local-code role; cookie 0.18.3 (RUSTSEC-2026-0594)</p><span class="tag">ca60d08 · 2026-11-25 · next release</span></li><li class="local"><b></b><p style="color:var(--fg);margin:0">msh keep / msh clean / last-used dates; scan shows MLX weights once and real names before placeholders</p><span class="tag">90153e3 · 2026-11-23 · next release</span></li><li class="local"><b>dedupe</b><p style="color:var(--fg);margin:0">MLX copies are undone from the Trash, not msh undo; say so</p><span class="tag">c6e2295 · 2026-11-23 · next release</span></li><li class="local"><b></b><p style="color:var(--fg);margin:0">MLX models in msh scan, msh dedupe (sha256-checked hardlinks) and msh ui (Duplicates tab, share with oMLX / LM Studio)</p><span class="tag">e2b7832 · 2026-11-23 · next release</span></li><li class="local"><b>Download tests</b><p style="color:var(--fg);margin:0">no timing races (server decides &#x27;down&#x27; itself; responses held 30 ms so parallel chunks overlap)</p><span class="tag">865fae4 · 2026-11-23 · next release</span></li><li class="local"><b>msh mlx</b><p style="color:var(--fg);margin:0">list MLX models across Hugging Face, LM Studio and oMLX; share --to omlx|lmstudio with hardlinks; oMLX in doctor</p><span class="tag">2dc9951 · 2026-11-23 · next release</span></li><li class="local"><b>oMLX</b><p style="color:var(--fg);margin:0">labelled separately from mlx_lm; empty tool_calls from an engine become end_turn; tested live on mlx-lm 0.32.2 and oMLX 0.8.3</p><span class="tag">711d7f7 · 2026-11-23 · next release</span></li><li class="local"><b>MLX</b><p style="color:var(--fg);margin:0">read mlx_lm.server&#x27;s model list (it keeps connections open; ask it to close), absolute lsof/ps paths, clear error when MLX drops a broken tool call</p><span class="tag">63173fc · 2026-11-23 · next release</span></li><li class="local"><b></b><p style="color:var(--fg);margin:0">Pool models answer with their name, not their store path (llama-server --alias)</p><span class="tag">7802ae1 · 2026-11-23 · next release</span></li><li class="local"><b>Edge features</b><p style="color:var(--fg);margin:0">Anthropic thinking + Jan/MLX translation, msh connect claude, graded msh bench, served context in connect, licence + sha pins in get, stays-local doctor check, MLX detection</p><span class="tag">0f21991 · 2026-11-23 · next release</span></li><li class=""><b></b><p style="color:var(--fg);margin:0">Bench results from the real-tools run; project brief for feedback</p><span class="tag">8dff369 · 2026-11-22</span></li><li class=""><b></b><p style="color:var(--fg);margin:0">MIT licence; git-ignore .env files</p><span class="tag">6cb8941 · 2026-11-22</span></li><li class=""><b></b><p style="color:var(--fg);margin:0">msh ui memory estimate, msh report, new key; url 2.5.9</p><span class="tag">b858880 · 2026-11-22</span></li><li class=""><b>Fix flaky download test</b><p style="color:var(--fg);margin:0">corrupt every response so a re-fetched chunk can&#x27;t heal the corruption</p><span class="tag">f1203ad · 2026-11-22</span></li><li class=""><b>Website</b><p style="color:var(--fg);margin:0">Control section (tray, msh run, idle stop, fit colours, retry, upgrade), more tools incl. Zed/Dify/LM Studio; tray: drop privacy line</p><span class="tag">9746faa · 2026-11-22</span></li><li class=""><b></b><p style="color:var(--fg);margin:0">Privacy line (site + tray), tray shows agents working in parallel, msh connect bionic, fit colours; TODO: remote GPU, memory estimate</p><span class="tag">4c5caa5 · 2026-11-22</span></li></ul>
+</div></section>
+<footer class="foot"><div class="wrap">
+  <div class="fcols">
+    <div class="fbrand"><span class="logo"><img class="on-light" src="logo-mark-sm.png" alt="" width="28" height="28"><img class="on-dark" src="logo-mark-white-sm.png" alt="" width="28" height="28"></span><p>One shelf for every local model on your Mac. Free, open source, MIT.</p><p class="dim"><i class="live" aria-hidden="true"></i>v0.2 · made by Simarpreet Singh</p></div>
+    <div><h6>Product</h6><a href="index.html#story">How it works</a><a href="index.html#router">Router</a><a href="index.html#safe">Safety</a><a href="index.html#compare">Compared</a></div>
+    <div><h6>Docs</h6><a href="docs.html#start">Quick start</a><a href="docs.html#connect">Connect a tool</a><a href="docs.html#agents">For AI agents</a><a href="updates.html">Updates</a></div>
+    <div><h6>Project</h6><a href="https://github.com/simarpreetsingh-019/modelshelf">GitHub</a><a href="https://github.com/simarpreetsingh-019/modelshelf/issues">Report a problem</a><a href="https://github.com/simarpreetsingh-019/modelshelf/releases">Releases</a></div>
+  </div>
+<div class="creator"><a class="me" href="https://simarpreetsingh-019.github.io"><img src="creator.jpg" alt="" width="44" height="44" loading="lazy"><span><b>Made by Simarpreet Singh</b><small>Independent developer · open to collaborations</small></span></a>
+    <div class="acts"><a class="pill" href="https://github.com/simarpreetsingh-019/modelshelf">★ Star on GitHub</a><button class="pill" data-share>Share</button><a class="pill" href="https://simarpreetsingh-019.github.io">Portfolio</a><a class="pill" href="https://x.com/simarpreet_019">X @simarpreet_019</a></div></div>
+  <div class="word" aria-hidden="true">modelshelf</div>
+  <p class="fnote">Example sizes are illustrative; <code>msh scan</code> shows your numbers.</p>
+</div></footer>
+<a class="totop" href="#top" aria-label="Back to top">↑</a><a class="tohome" href="./" aria-label="Home">⌂</a>
+<script src="site.js"></script></body></html>
