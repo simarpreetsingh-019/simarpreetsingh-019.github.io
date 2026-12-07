@@ -340,3 +340,7 @@ footer.foot{padding-bottom:40px}
 .creator .me{display:flex;gap:12px;align-items:center;color:var(--fg)}.creator .me:hover{text-decoration:none}
 .creator img{border-radius:50%}.creator small{display:block;color:var(--mut);font-size:13px}
 .creator .acts{display:flex;gap:8px;flex-wrap:wrap}.creator .pill{margin:0;cursor:pointer;background:none;font-size:13px;padding:6px 12px;color:var(--fg)}
+/* Hero version tag: quiet chip so the headline leads. */
+.eyebrow.hero-tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--dim);border:1px solid var(--line2);border-radius:999px;padding:5px 12px}
+/* Docs on phones: let the text column shrink so long commands scroll inside their box, not the page. */
+.doc>main{min-width:0}.doc p code,.doc li code{overflow-wrap:anywhere}
